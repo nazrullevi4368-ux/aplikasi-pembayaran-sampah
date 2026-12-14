@@ -1,0 +1,1743 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f4c3a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Iuran Sampah — Jati Indah Regency</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js" defer></script>
+<style>
+:root {
+  --bg: #eef2ef;
+  --surface: #ffffff;
+  --surface-2: #f6f9f6;
+  --ink: #132620;
+  --muted: #536962;
+  --line: #d6e1da;
+  --brand: #0f4c3a;
+  --brand-2: #176950;
+  --brand-soft: #e2f2ea;
+  --lime: #b8ef65;
+  --amber: #b45309;
+  --amber-soft: #fef3c7;
+  --danger: #b91c1c;
+  --danger-soft: #fee2e2;
+  --radius: 16px;
+  --radius-sm: 11px;
+  --shadow: 0 2px 10px rgba(15, 76, 58, 0.06), 0 1px 2px rgba(15, 76, 58, 0.04);
+  --nav-h: 68px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Plus Jakarta Sans", "Hiragino Sans", "Yu Gothic", system-ui, -apple-system, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+  min-height: 100dvh;
+}
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid #34a87e;
+  outline-offset: 2px;
+}
+
+/* Mobile App Shell */
+.app {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+/* Compact Sticky Top App Bar */
+.appbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--brand);
+  color: #f4fbf7;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: 0 2px 10px rgba(15, 76, 58, 0.18);
+}
+.appbar-title {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.appbar-title h1 {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.appbar-title span {
+  font-size: 0.72rem;
+  color: #b7d7ca;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mode-pill {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.14);
+  color: var(--lime);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Main Scroll Content */
+.content {
+  flex: 1;
+  padding: 12px 12px calc(var(--nav-h) + var(--safe-b) + 18px);
+}
+.tab-view { display: none; }
+.tab-view.active { display: block; }
+
+/* Summary Strip */
+.stats-strip {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.stat-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 11px 13px;
+  box-shadow: var(--shadow);
+}
+.stat-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.stat-val {
+  font-size: 1.12rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+  color: var(--brand);
+}
+
+/* Cards */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+  box-shadow: var(--shadow);
+  margin-bottom: 12px;
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.card-head h2 {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.card-sub {
+  margin: 2px 0 0;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+/* Big Android Scan Action Area */
+.scan-box {
+  background: linear-gradient(135deg, #0f4c3a 0%, #176950 100%);
+  color: #ffffff;
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 12px;
+  box-shadow: 0 8px 22px rgba(15, 76, 58, 0.22);
+}
+.scan-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.scan-top strong {
+  display: block;
+  font-size: 0.96rem;
+  font-weight: 800;
+}
+.scan-top small {
+  display: block;
+  font-size: 0.74rem;
+  color: #c5e3d6;
+  margin-top: 2px;
+}
+.scan-live-button { width:100%; min-height:58px; font-size:1rem; touch-action:manipulation; }
+.scan-live-button svg { width:22px; height:22px; }
+.scan-live-notice { margin:10px 2px 0; color:#e3f2e9; font-size:.77rem; line-height:1.5; }
+.scan-btns {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 0;
+  border-radius: 12px;
+  padding: 12px 14px;
+  min-height: 46px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+.btn:active { transform: scale(0.98); }
+.btn-lime { background: var(--lime); color: #103226; }
+.btn-ghost-light { background: rgba(255,255,255,0.16); color: #ffffff; padding: 12px; }
+.btn-primary { background: var(--brand); color: #ffffff; width: 100%; min-height: 48px; font-size: 0.94rem; }
+.btn-soft { background: var(--brand-soft); color: var(--brand); }
+.btn-outline { background: var(--surface); color: var(--brand); border: 1.5px solid var(--line); }
+.btn-danger { background: var(--danger-soft); color: var(--danger); }
+.btn-sm { min-height: 36px; padding: 7px 11px; font-size: 0.78rem; border-radius: 9px; }
+.btn svg { width: 19px; height: 19px; flex-shrink: 0; }
+.hidden-input { display: none; }
+.camera-launch-panel { margin-top: 4px; }
+.camera-title { display:block; margin:0 0 6px; color:#d8eee3; font-size:.71rem; font-weight:800; letter-spacing:.12em; }
+.camera-file {
+  display:block !important;
+  width:100%; min-height:58px; padding:7px;
+  border:2px solid #c9e8d4; border-radius:13px;
+  background:#f8fff9; color:#17392c; font-size:.88rem; font-weight:700;
+  cursor:pointer; touch-action:manipulation;
+}
+.camera-file::file-selector-button {
+  min-height:42px; margin-right:10px; padding:0 14px;
+  border:0; border-radius:9px; background:var(--lime); color:#103226;
+  font:800 .88rem "Plus Jakarta Sans",sans-serif;
+}
+.camera-help { margin:7px 2px 0; color:#e1f2e9; font-size:.72rem; line-height:1.45; }
+
+/* Form Fields */
+.field {
+  margin-bottom: 11px;
+}
+.field label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #2f4b42;
+  margin-bottom: 5px;
+}
+.field input, .field select {
+  width: 100%;
+  min-height: 46px;
+  border: 1.5px solid #cbd9d0;
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  background: #ffffff;
+  font-size: 0.94rem;
+}
+.field input:focus, .field select:focus {
+  border-color: var(--brand-2);
+}
+.row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+.match-badge {
+  margin-top: 6px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.match-badge.ok { background: var(--brand-soft); color: var(--brand); }
+.match-badge.warn { background: var(--amber-soft); color: var(--amber); }
+
+/* Quick Nominal Chips */
+.chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.chip {
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 6px 11px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  min-height: 32px;
+}
+.chip.active {
+  background: var(--brand);
+  color: #fff;
+  border-color: var(--brand);
+}
+
+/* Block Plaque Signature Element */
+.plaque {
+  display: inline-flex;
+  align-items: center;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: #eaf2ed;
+  color: var(--brand);
+  border: 1px solid #c9dcd0;
+  letter-spacing: -0.02em;
+}
+.code-pill {
+  display: inline-flex;
+  align-items: center;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #f1f5f2;
+  color: #3a524a;
+}
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+.status-pill.ok { background: var(--brand-soft); color: var(--brand); }
+.status-pill.wait { background: var(--amber-soft); color: var(--amber); }
+
+/* Mobile Item Cards (replaces desktop tables) */
+.item-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.item-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--brand);
+  border-radius: 14px;
+  padding: 12px 13px;
+  box-shadow: var(--shadow);
+}
+.item-card.pending { border-left-color: #d97706; }
+.item-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.item-name {
+  font-weight: 800;
+  font-size: 0.92rem;
+  margin-top: 4px;
+}
+.item-amount {
+  font-weight: 800;
+  font-size: 0.98rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--brand);
+  white-space: nowrap;
+}
+.item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+.item-actions {
+  display: flex;
+  gap: 7px;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid #edf2ee;
+}
+.item-actions .btn { flex: 1; }
+
+/* Search & Filter Bar */
+.search-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.search-bar input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  padding: 9px 12px;
+  background: var(--surface);
+  font-size: 0.9rem;
+}
+.filter-row {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 10px;
+  scrollbar-width: none;
+}
+.filter-row::-webkit-scrollbar { display: none; }
+.filter-row .chip { white-space: nowrap; }
+
+.empty-box {
+  background: var(--surface);
+  border: 1px dashed #bfd0c5;
+  border-radius: var(--radius);
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+.empty-box strong { display: block; color: var(--ink); font-size: 0.94rem; margin-bottom: 4px; }
+
+/* Bottom Navigation Bar (Android App Feel) */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 100%;
+  height: calc(var(--nav-h) + var(--safe-b));
+  padding-bottom: var(--safe-b);
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  z-index: 25;
+  box-shadow: 0 -4px 16px rgba(15, 76, 58, 0.06);
+}
+.nav-btn {
+  border: 0;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 6px 4px;
+}
+.nav-btn svg { width: 22px; height: 22px; }
+.nav-btn.active { color: var(--brand); }
+.nav-btn.active .nav-ind {
+  background: var(--brand-soft);
+  border-radius: 999px;
+  padding: 3px 14px;
+}
+.nav-ind {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 14px;
+}
+
+/* Bottom-Sheet Modals */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 28, 22, 0.62);
+  z-index: 40;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.sheet-backdrop.hidden { display: none; }
+.sheet {
+  width: 100%;
+  max-width: 100%;
+  max-height: 90dvh;
+  overflow-y: auto;
+  background: var(--surface);
+  border-radius: 22px 22px 0 0;
+  padding: 16px 16px calc(18px + var(--safe-b));
+  box-shadow: 0 -10px 40px rgba(0,0,0,0.28);
+}
+.sheet-handle {
+  width: 40px;
+  height: 4px;
+  border-radius: 99px;
+  background: #cdd9d1;
+  margin: 0 auto 12px;
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.sheet-head h2 { margin: 0; font-size: 1rem; font-weight: 800; }
+
+/* Live Camera View */
+.cam-stage {
+  position: relative;
+  background: #0b1c17;
+  border-radius: 14px;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  display: grid;
+  place-items: center;
+  margin-bottom: 12px;
+}
+.cam-stage video { width: 100%; height: 100%; object-fit: cover; }
+.cam-guide {
+  position: absolute;
+  width: 78%;
+  height: 44%;
+  border: 2.5px solid var(--lime);
+  border-radius: 14px;
+  box-shadow: 0 0 0 999px rgba(7, 22, 18, 0.55);
+}
+.cam-status {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  right: 10px;
+  text-align: center;
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-shadow: 0 1px 4px #000;
+}
+
+/* Guide Box */
+.guide-list {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  font-size: 0.8rem;
+  color: #2f4940;
+}
+.guide-list li { margin-bottom: 6px; }
+.guide-callout {
+  background: #eef7f1;
+  border-left: 3.5px solid var(--brand);
+  border-radius: 0 12px 12px 0;
+  padding: 11px 13px;
+  font-size: 0.8rem;
+  color: #234237;
+  margin-top: 10px;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--nav-h) + var(--safe-b) + 14px);
+  z-index: 60;
+  background: #102a22;
+  color: #ffffff;
+  padding: 11px 16px;
+  border-radius: 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  max-width: min(460px, calc(100% - 24px));
+  text-align: center;
+  box-shadow: 0 10px 28px rgba(0,0,0,0.28);
+}
+.hidden { display: none !important; }
+
+@media (min-width: 760px) {
+  .app { max-width: 620px; margin: 0 auto; }
+  .bottom-nav { max-width: 620px; }
+  .sheet { max-width: 620px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+@media print {
+  body { background: #fff; }
+  .bottom-nav, .scan-box, .btn, .search-bar, .filter-row, .sheet-backdrop { display: none !important; }
+  .app { max-width: none; }
+  .tab-view { display: block !important; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="appbar">
+    <div class="appbar-title">
+      <h1>Iuran Sampah · Jati Indah</h1>
+      <span>RT 03 / RW 07 · Desa Jati, Jaten</span>
+    </div>
+    <span class="mode-pill" id="camModePill">Memeriksa…</span>
+  </header>
+
+  <main class="content">
+    <!-- TAB 1: INPUT & SCAN -->
+    <section class="tab-view active" id="tab-input" aria-label="Input pembayaran">
+      <div class="stats-strip">
+        <div class="stat-box">
+          <div class="stat-label">Lunas bulan ini</div>
+          <div class="stat-val" id="statPaid">0 / 26</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Total bulan ini</div>
+          <div class="stat-val" id="statTotal">Rp0</div>
+        </div>
+      </div>
+
+      <section class="scan-box" aria-labelledby="scan-heading">
+        <div class="scan-top"><div><strong id="scan-heading">Scan QR / Barcode dari Foto</strong><small id="scanSub">Ambil foto kode — aplikasi akan membaca otomatis</small></div><span class="mode-pill" id="camModePill">SIAP</span></div>
+        <label class="btn btn-lime scan-live-button" style="cursor:pointer">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3m8 0h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3m-8 0H5a1 1 0 0 1-1-1v-3M7 9v6m3-6v6m2-6v6m3-6v6m2-6v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Ambil Foto & Scan
+          <input type="file" accept="image/*" capture="environment" id="btnScanMain" class="hidden-input">
+        </label>
+        <p class="scan-live-notice" id="scanLiveNotice" aria-live="polite">Tekan tombol di atas untuk membuka kamera HP, arahkan ke QR/barcode, lalu ambil foto. Hasil scan otomatis masuk ke kolom barcode.</p>
+      </section>
+
+      <form class="card" id="payForm" autocomplete="off">
+        <div class="card-head">
+          <h2>Catat Pembayaran</h2>
+          <button type="button" class="btn btn-soft btn-sm" id="btnResetForm">Reset</button>
+        </div>
+
+        <div class="field">
+          <label for="fBarcode">
+            <span>Kode Barcode</span>
+            <span style="font-weight:500;color:var(--muted)">Scan atau ketik</span>
+          </label>
+          <input id="fBarcode" type="text" inputmode="text" enterkeyhint="next" placeholder="Hasil scan masuk ke sini…" required>
+          <div class="match-badge" id="fMatch">Scan barcode atau pilih warga di bawah.</div>
+        </div>
+
+        <div class="field">
+          <label for="fMember">Warga (Blok &amp; Nama)</label>
+          <select id="fMember" required></select>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="fDate">Tanggal Bayar</label>
+            <input id="fDate" type="date" enterkeyhint="done" required>
+          </div>
+          <div class="field">
+            <label for="fAmount">Nominal</label>
+            <input id="fAmount" type="hidden" value="25000">
+            <div style="min-height:46px;display:flex;align-items:center;font-weight:800;font-size:1.05rem;color:var(--brand);font-variant-numeric:tabular-nums;">Rp 25.000</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="fNote">Catatan (opsional)</label>
+          <input id="fNote" type="text" enterkeyhint="done" placeholder="Misal: iuran Januari">
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="btnSubmitPay">Simpan Pembayaran</button>
+        <p class="card-sub" style="text-align:center;margin-top:8px">Isi tanggal lalu tekan <b>Enter / Selesai</b> di keyboard HP untuk langsung menyimpan.</p>
+      </form>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Input Terakhir</h2>
+          <button type="button" class="btn btn-outline btn-sm" id="btnSeeAllHistory">Semua</button>
+        </div>
+        <div class="item-list" id="recentList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: RIWAYAT -->
+    <section class="tab-view" id="tab-history" aria-label="Riwayat pembayaran">
+      <div class="search-bar">
+        <input id="histSearch" type="search" placeholder="Cari blok, nama, atau barcode…">
+        <input id="histMonth" type="month" aria-label="Filter bulan" style="flex:0 0 138px">
+      </div>
+      <div class="filter-row">
+        <button type="button" class="chip active" id="btnFilterMonth">Bulan dipilih</button>
+        <button type="button" class="chip" id="btnFilterAll">Semua waktu</button>
+        <button type="button" class="chip" id="btnExportPayQuick">Unduh Excel/CSV</button>
+      </div>
+      <div class="stats-strip">
+        <div class="stat-box">
+          <div class="stat-label">Jumlah transaksi</div>
+          <div class="stat-val" id="histCount">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Total nominal</div>
+          <div class="stat-val" id="histSum">Rp0</div>
+        </div>
+      </div>
+      <div class="item-list" id="historyList"></div>
+    </section>
+
+    <!-- TAB 3: WARGA -->
+    <section class="tab-view" id="tab-members" aria-label="Daftar warga">
+      <div class="search-bar">
+        <input id="memSearch" type="search" placeholder="Cari blok atau nama warga…">
+        <button type="button" class="btn btn-soft btn-sm" id="btnAddMember" style="flex-shrink:0;min-height:44px">+ Warga</button>
+      </div>
+      <div class="filter-row" id="memFilterRow">
+        <button type="button" class="chip active" data-mfilter="all">Semua</button>
+        <button type="button" class="chip" data-mfilter="unpaid">Belum bayar bulan ini</button>
+        <button type="button" class="chip" data-mfilter="paid">Sudah bayar</button>
+        <button type="button" class="chip" data-mfilter="nocode">Belum ada barcode</button>
+      </div>
+      <div class="item-list" id="memberList"></div>
+    </section>
+
+    <!-- TAB 4: EXCEL & PENGATURAN -->
+    <section class="tab-view" id="tab-excel" aria-label="Impor dan ekspor Excel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Upload Data Excel (.xlsx / .csv)</h2>
+            <p class="card-sub">Cocok langsung dengan format LATIHAN.xlsx (kolom BLOK, NAMA, BARCODE).</p>
+          </div>
+        </div>
+        <label class="btn btn-primary" style="cursor:pointer">
+          Pilih File Excel / CSV
+          <input class="hidden-input" id="excelUpload" type="file" accept=".xlsx,.csv,.txt,.tsv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+        </label>
+        <p class="card-sub" style="margin-top:8px">Warga akan dicocokkan berdasarkan BLOK atau BARCODE. Barcode yang sudah Anda pasang di HP tidak akan tertimpa jika kolom barcode di Excel masih kosong.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Unduh Laporan untuk Excel</h2>
+            <p class="card-sub">File CSV berformat rapi (pemisah titik koma) yang langsung terbaca di Microsoft Excel.</p>
+          </div>
+        </div>
+        <div style="display:grid;gap:8px">
+          <button type="button" class="btn btn-soft" id="btnDlPayments">Unduh Rekap Iuran Sampah (CSV)</button>
+          <button type="button" class="btn btn-outline" id="btnDlMembers">Unduh Daftar Warga &amp; Barcode (CSV)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Cadangan Data (Backup)</h2>
+            <p class="card-sub">Simpan salinan penuh ke HP agar aman saat ganti browser.</p>
+          </div>
+        </div>
+        <div class="row-2">
+          <button type="button" class="btn btn-outline btn-sm" id="btnBackupJson">Simpan Backup</button>
+          <label class="btn btn-outline btn-sm" style="cursor:pointer">
+            Pulihkan Backup
+            <input class="hidden-input" id="restoreJson" type="file" accept=".json,application/json">
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Cara Scan dari Foto</h2></div>
+        <p class="card-sub" style="color:var(--ink)">Aplikasi ini membaca QR Code dan barcode dari foto yang diambil langsung dari kamera HP. Tidak perlu HTTPS atau upload ke hosting.</p>
+        <div class="guide-callout"><b>Cara pakai:</b> Tekan tombol "Ambil Foto & Scan", arahkan kamera ke QR/barcode, lalu ambil foto. Hasil akan otomatis terbaca dan masuk ke kolom barcode.</div>
+        <ol class="guide-list">
+          <li>Pastikan QR/barcode terlihat jelas dan tidak buram.</li>
+          <li>Cukup cahaya agar kode mudah terbaca.</li>
+          <li>Jika gagal, coba ambil foto lagi lebih dekat atau lebih jauh sedikit.</li>
+        </ol>
+        <p class="card-sub" style="margin-top:8px;color:var(--ink)">Format yang didukung: QR Code, Code 128, Code 39, EAN-13, EAN-8, UPC, dan lainnya.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav" aria-label="Navigasi utama">
+    <button type="button" class="nav-btn active" data-tab="input">
+      <span class="nav-ind"><svg viewBox="0 0 24 24" fill="none"><path d="M4 8V5a1 1 0 0 1 1-1h3m8 0h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3m-8 0H5a1 1 0 0 1-1-1v-3M8 9v6m4-6v6m4-6v6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span>
+      Input
+    </button>
+    <button type="button" class="nav-btn" data-tab="history">
+      <span class="nav-ind"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7.5h16M6 4.5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.8"/><path d="M8 12h8m-8 3.5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+      Riwayat
+    </button>
+    <button type="button" class="nav-btn" data-tab="members">
+      <span class="nav-ind"><svg viewBox="0 0 24 24" fill="none"><circle cx="9.5" cy="8" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M4 19c.4-3 2.2-4.6 5.5-4.6S14.6 16 15 19M16.5 6a2.6 2.6 0 0 1 0 5.2m1 2.9c1.9.5 3 1.8 3.3 4.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+      Warga
+    </button>
+    <button type="button" class="nav-btn" data-tab="excel">
+      <span class="nav-ind"><svg viewBox="0 0 24 24" fill="none"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z" stroke="currentColor" stroke-width="1.8"/><path d="M14 3v5h5M8.5 13h7m-7 3.5h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+      Excel
+    </button>
+  </nav>
+</div>
+
+<!-- MODAL: LIVE CAMERA (HTTPS) -->
+<div class="sheet-backdrop hidden" id="liveCamModal" role="dialog" aria-modal="true" aria-labelledby="liveCamTitle">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <h2 id="liveCamTitle">Scan langsung — tanpa foto</h2>
+      <button type="button" class="btn btn-soft btn-sm" id="btnCloseLiveCam">Tutup</button>
+    </div>
+    <div class="cam-stage">
+      <video id="liveVideo" autoplay muted playsinline></video>
+      <div class="cam-guide" aria-hidden="true"></div>
+      <div class="cam-status" id="liveCamStatus">Membuka kamera belakang…</div>
+    </div>
+    <p class="card-sub" style="text-align:center">Arahkan ulang kode ke bingkai; scanner membaca QR/barcode otomatis.</p><button type="button" class="btn btn-outline" id="btnRetryScan" style="width:100%">Coba scan lagi</button>
+  </div>
+</div>
+
+<!-- MODAL: EDIT PEMBAYARAN -->
+<div class="sheet-backdrop hidden" id="editPayModal" role="dialog" aria-modal="true" aria-labelledby="editPayTitle">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <h2 id="editPayTitle">Edit Pembayaran</h2>
+      <button type="button" class="btn btn-soft btn-sm" data-close="editPayModal">Tutup</button>
+    </div>
+    <form id="editPayForm">
+      <input type="hidden" id="epId">
+      <div class="field">
+        <label for="epMember">Warga</label>
+        <select id="epMember" required></select>
+      </div>
+      <div class="field">
+        <label for="epBarcode">Kode Barcode</label>
+        <input id="epBarcode" type="text" required>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label for="epDate">Tanggal Bayar</label>
+          <input id="epDate" type="date" required>
+        </div>
+        <div class="field">
+          <label for="epAmount">Nominal (Rp)</label>
+          <input id="epAmount" type="number" inputmode="numeric" min="0" step="500" required>
+        </div>
+      </div>
+      <div class="field">
+        <label for="epNote">Catatan</label>
+        <input id="epNote" type="text">
+      </div>
+      <div class="row-2" style="margin-top:14px">
+        <button type="button" class="btn btn-danger" id="btnDeletePayModal">Hapus</button>
+        <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: EDIT / TAMBAH WARGA -->
+<div class="sheet-backdrop hidden" id="editMemModal" role="dialog" aria-modal="true" aria-labelledby="editMemTitle">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <h2 id="editMemTitle">Edit Data Warga</h2>
+      <button type="button" class="btn btn-soft btn-sm" data-close="editMemModal">Tutup</button>
+    </div>
+    <form id="editMemForm">
+      <input type="hidden" id="emId">
+      <div class="row-2">
+        <div class="field">
+          <label for="emBlock">Blok Rumah</label>
+          <input id="emBlock" type="text" placeholder="Contoh: A. 01" required>
+        </div>
+        <div class="field">
+          <label for="emTariff">Tarif Default (Rp)</label>
+          <input id="emTariff" type="number" inputmode="numeric" min="0" step="500" placeholder="Opsional">
+        </div>
+      </div>
+      <div class="field">
+        <label for="emName">Nama Warga</label>
+        <input id="emName" type="text" placeholder="Nama lengkap" required>
+      </div>
+      <div class="field">
+        <label for="emBarcode">
+          <span>Kode Barcode</span>
+          <span class="card-sub">Barcode warga bisa dimasukkan dari kolom input utama setelah memilih warga.</span>
+        </label>
+        <input id="emBarcode" type="text" placeholder="Kosongkan jika belum ada">
+      </div>
+      <div class="row-2" style="margin-top:14px">
+        <button type="button" class="btn btn-danger" id="btnDeleteMemModal">Hapus Warga</button>
+        <button type="submit" class="btn btn-primary">Simpan Warga</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+const $ = id => document.getElementById(id);
+const STORAGE_KEY = 'jati_indah_sampah_v2';
+const OLD_KEY = 'bayarbersih_v1';
+
+const DEFAULT_MEMBERS = [
+  {id:'A. 01',block:'A. 01',name:'AGUS SANTOSO',barcode:'',tariff:''},
+  {id:'A. 02',block:'A. 02',name:'F. PUJI SUTANTO',barcode:'',tariff:''},
+  {id:'A. 03',block:'A. 03',name:'MUSTAKIM',barcode:'',tariff:''},
+  {id:'A. 04',block:'A. 04',name:'AGUS SUWARNO',barcode:'',tariff:''},
+  {id:'A. 05',block:'A. 05',name:'OCT. PRAYUDI',barcode:'',tariff:''},
+  {id:'A. 06',block:'A. 06',name:'JOKO WIYONO',barcode:'',tariff:''},
+  {id:'A. 07',block:'A. 07',name:'H A R D I',barcode:'',tariff:''},
+  {id:'A. 08',block:'A. 08',name:'DEDEAN . ET',barcode:'',tariff:''},
+  {id:'A. 10',block:'A. 10',name:'VITO',barcode:'',tariff:''},
+  {id:'B. 12B',block:'B. 12B',name:'NANIK',barcode:'',tariff:''},
+  {id:'B. 14',block:'B. 14',name:'FERI KRISTIANTO',barcode:'',tariff:''},
+  {id:'B. 15',block:'B. 15',name:'BUDI',barcode:'',tariff:''},
+  {id:'B. 16',block:'B. 16',name:'PRANYOTO',barcode:'',tariff:''},
+  {id:'C. 17',block:'C. 17',name:'BEKTI WIBOWO',barcode:'',tariff:''},
+  {id:'C. 18',block:'C. 18',name:'DENI PUTRO. P',barcode:'',tariff:''},
+  {id:'C.19',block:'C.19',name:'SAPARDI',barcode:'',tariff:''},
+  {id:'C. 20',block:'C. 20',name:'GALIH KURNIAWAN',barcode:'',tariff:''},
+  {id:'C. 21',block:'C. 21',name:'PRIYO NUGROHO',barcode:'',tariff:''},
+  {id:'C. 22',block:'C. 22',name:'ANDRIAS',barcode:'',tariff:''},
+  {id:'C. 23',block:'C. 23',name:'IKHSANUL ANAM',barcode:'',tariff:''},
+  {id:'D. 24',block:'D. 24',name:'IRA',barcode:'',tariff:''},
+  {id:'D. 25',block:'D. 25',name:'GIOVANI BERNADI',barcode:'',tariff:''},
+  {id:'D. 26',block:'D. 26',name:'ALVIAN',barcode:'',tariff:''},
+  {id:'D. 27',block:'D. 27',name:'SARDIYANTO',barcode:'',tariff:''},
+  {id:'D. 28',block:'D. 28',name:'SURYADI',barcode:'',tariff:''},
+  {id:'D. 29',block:'D. 29',name:'SINAR SUSILO',barcode:'',tariff:''}
+];
+
+let members = [];
+let payments = [];
+let lastAmount = 20000;
+let historyAllTime = false;
+let memberFilter = 'all';
+let scanTarget = 'payment'; // 'payment' | 'member'
+let liveStream = null;
+let liveTimer = null;
+let zxingLiveReader = null;
+
+const canLiveCamera = () => Boolean(window.isSecureContext && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
+const esc = (s = '') => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => new Intl.NumberFormat('id-ID', {style:'currency', currency:'IDR', maximumFractionDigits:0}).format(Number(n) || 0);
+const todayISO = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+const monthISO = () => todayISO().slice(0, 7);
+const fmtDate = s => {
+  if (!s) return '—';
+  const [y, m, d] = s.split('-');
+  return d && m && y ? `${d}/${m}/${y}` : s;
+};
+
+function toast(msg) {
+  const old = document.querySelector('.toast');
+  if (old) old.remove();
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 3400);
+}
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(OLD_KEY);
+    if (raw) {
+      const d = JSON.parse(raw);
+      members = Array.isArray(d.members) ? d.members : [];
+      payments = Array.isArray(d.payments) ? d.payments : [];
+      if (d.lastAmount) lastAmount = Number(d.lastAmount) || 20000;
+    }
+  } catch (e) {
+    members = [];
+    payments = [];
+  }
+  if (!members.length) {
+    members = DEFAULT_MEMBERS.map(m => ({...m}));
+  } else {
+    for (const base of DEFAULT_MEMBERS) {
+      if (!members.some(m => m.block && norm(m.block) === norm(base.block))) {
+        members.push({...base});
+      }
+    }
+  }
+}
+
+function saveData() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ members, payments, lastAmount }));
+  } catch (e) {
+    toast('Penyimpanan HP penuh. Unduh CSV/Backup sebagai cadangan.');
+  }
+}
+
+function mKey(m) { return String(m.id || m.block || m.barcode || m.name || ''); }
+function findByBarcode(code) {
+  const c = String(code || '').trim().toLowerCase();
+  if (!c) return null;
+  return members.find(m => String(m.barcode || '').trim().toLowerCase() === c) || null;
+}
+function findById(id) {
+  return members.find(m => mKey(m) === String(id || '')) || null;
+}
+function sortedMembers() {
+  return [...members].sort((a, b) => String(a.block || '').localeCompare(String(b.block || ''), 'id', {numeric: true}));
+}
+
+/* ---------- TABS ---------- */
+function switchTab(name) {
+  document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === 'tab-' + name));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  renderAll();
+}
+document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+$('btnSeeAllHistory').addEventListener('click', () => switchTab('history'));
+
+/* ---------- RENDERING ---------- */
+function fillMemberSelect(selectEl, selectedVal) {
+  const opts = ['<option value="">-- Pilih warga --</option>'];
+  for (const m of sortedMembers()) {
+    opts.push(`<option value="${esc(mKey(m))}">${esc(m.block || '—')} · ${esc(m.name)}${m.barcode ? ' [✓]' : ''}</option>`);
+  }
+  selectEl.innerHTML = opts.join('');
+  if (selectedVal && members.some(m => mKey(m) === selectedVal)) {
+    selectEl.value = selectedVal;
+  }
+}
+
+function updateInputMatch() {
+  const code = $('fBarcode').value.trim();
+  const matched = findByBarcode(code);
+  const chosen = findById($('fMember').value);
+  const badge = $('fMatch');
+
+  if (matched) {
+    $('fMember').value = mKey(matched);
+    badge.textContent = `Cocok: ${matched.block} · ${matched.name}`;
+    badge.className = 'match-badge ok';
+    if (matched.tariff && !$('fAmount').dataset.touched) {
+      $('fAmount').value = Number(matched.tariff);
+      
+    }
+    return;
+  }
+  if (code) {
+    if (chosen) {
+      badge.textContent = `Barcode baru — otomatis dipasang ke ${chosen.block} · ${chosen.name} saat disimpan.`;
+      badge.className = 'match-badge warn';
+    } else {
+      badge.textContent = 'Barcode belum terdaftar. Pilih warga di bawah agar langsung terhubung.';
+      badge.className = 'match-badge warn';
+    }
+    return;
+  }
+  if (chosen) {
+    badge.textContent = chosen.barcode
+      ? `Warga terpilih: ${chosen.block} · ${chosen.name} (barcode: ${chosen.barcode})`
+      : `Warga terpilih: ${chosen.block} · ${chosen.name} (belum punya barcode)`;
+    badge.className = 'match-badge ok';
+  } else {
+    badge.textContent = 'Scan barcode atau pilih warga di bawah.';
+    badge.className = 'match-badge';
+  }
+}
+
+
+
+function paymentCardHTML(p) {
+  return `
+    <article class="item-card">
+      <div class="item-top">
+        <div>
+          <span class="plaque">${esc(p.block || '—')}</span>
+          <div class="item-name">${esc(p.name || 'Warga')}</div>
+        </div>
+        <div class="item-amount">${money(p.amount)}</div>
+      </div>
+      <div class="item-meta">
+        <span>Tgl: <b>${esc(fmtDate(p.date))}</b></span>
+        <span class="code-pill">${esc(p.barcode)}</span>
+        ${p.note ? `<span>· ${esc(p.note)}</span>` : ''}
+      </div>
+      <div class="item-actions">
+        <button type="button" class="btn btn-soft btn-sm" data-edit-pay="${esc(p.id)}">Edit</button>
+        <button type="button" class="btn btn-danger btn-sm" data-del-pay="${esc(p.id)}">Hapus</button>
+      </div>
+    </article>`;
+}
+
+function renderAll() {
+  const curMonth = monthISO();
+  const thisMonthPays = payments.filter(p => (p.date || '').startsWith(curMonth));
+  const paidMemberIds = new Set(thisMonthPays.map(p => p.memberId || (findByBarcode(p.barcode) ? mKey(findByBarcode(p.barcode)) : p.barcode)));
+
+  $('statPaid').textContent = `${paidMemberIds.size} / ${members.length}`;
+  $('statTotal').textContent = money(thisMonthPays.reduce((s, p) => s + (Number(p.amount) || 0), 0));
+
+  fillMemberSelect($('fMember'), $('fMember').value);
+  updateInputMatch();
+
+  // Recent 3 on Input tab
+  const sortedPays = [...payments].sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
+  const recent = sortedPays.slice(0, 3);
+  $('recentList').innerHTML = recent.length
+    ? recent.map(paymentCardHTML).join('')
+    : '<div class="empty-box"><strong>Belum ada catatan</strong>Hasil scan dan pembayaran akan tampil di sini.</div>';
+
+  // History tab
+  const hq = $('histSearch').value.trim().toLowerCase();
+  const hm = $('histMonth').value || curMonth;
+  const hList = sortedPays.filter(p => {
+    if (!historyAllTime && hm && !(p.date || '').startsWith(hm)) return false;
+    return `${p.block || ''} ${p.name || ''} ${p.barcode || ''} ${p.note || ''}`.toLowerCase().includes(hq);
+  });
+  $('histCount').textContent = hList.length.toLocaleString('id-ID');
+  $('histSum').textContent = money(hList.reduce((s, p) => s + (Number(p.amount) || 0), 0));
+  $('historyList').innerHTML = hList.length
+    ? hList.map(paymentCardHTML).join('')
+    : '<div class="empty-box"><strong>Tidak ada riwayat</strong>Belum ada transaksi pada filter ini.</div>';
+
+  // Members tab
+  const mq = $('memSearch').value.trim().toLowerCase();
+  const mList = sortedMembers().filter(m => {
+    const isPaid = paidMemberIds.has(mKey(m));
+    if (memberFilter === 'paid' && !isPaid) return false;
+    if (memberFilter === 'unpaid' && isPaid) return false;
+    if (memberFilter === 'nocode' && m.barcode) return false;
+    return `${m.block || ''} ${m.name || ''} ${m.barcode || ''}`.toLowerCase().includes(mq);
+  });
+  $('memberList').innerHTML = mList.length
+    ? mList.map(m => {
+        const isPaid = paidMemberIds.has(mKey(m));
+        return `
+          <article class="item-card ${isPaid ? '' : 'pending'}">
+            <div class="item-top">
+              <div>
+                <span class="plaque">${esc(m.block || '—')}</span>
+                <div class="item-name">${esc(m.name)}</div>
+              </div>
+              <span class="status-pill ${isPaid ? 'ok' : 'wait'}">${isPaid ? 'Lunas bln ini' : 'Belum bayar'}</span>
+            </div>
+            <div class="item-meta">
+              ${m.barcode ? `<span class="code-pill">Barcode: ${esc(m.barcode)}</span>` : '<span style="color:var(--amber);font-weight:700">Barcode belum dipasang</span>'}
+              ${m.tariff ? `<span>· Tarif ${money(m.tariff)}</span>` : ''}
+            </div>
+            <div class="item-actions">
+              <button type="button" class="btn btn-soft btn-sm" data-pay-mem="${esc(mKey(m))}">Catat Bayar</button>
+              <button type="button" class="btn btn-outline btn-sm" data-edit-mem="${esc(mKey(m))}">Edit / Barcode</button>
+            </div>
+          </article>`;
+      }).join('')
+    : '<div class="empty-box"><strong>Warga tidak ditemukan</strong>Coba ganti kata kunci atau filter.</div>';
+}
+
+/* ---------- INPUT FORM ---------- */
+function resetInputForm(keepAmount = true) {
+  $('fBarcode').value = '';
+  $('fMember').value = '';
+  $('fDate').value = todayISO();
+  $('fNote').value = '';
+  delete $('fAmount').dataset.touched;
+  $('fAmount').value = keepAmount ? (lastAmount || '') : '';
+  
+  updateInputMatch();
+}
+
+$('fBarcode').addEventListener('input', updateInputMatch);
+$('fMember').addEventListener('change', () => {
+  const m = findById($('fMember').value);
+  if (m && m.barcode && !$('fBarcode').value.trim()) {
+    $('fBarcode').value = m.barcode;
+  }
+  if (m && m.tariff) {
+    $('fAmount').value = Number(m.tariff);
+    
+  }
+  updateInputMatch();
+});
+$('fAmount').addEventListener('input', () => {
+  $('fAmount').dataset.touched = '1';
+  
+});
+$('nominalChips').addEventListener('click', e => {
+  const btn = e.target.closest('[data-amt]');
+  if (!btn) return;
+  $('fAmount').value = btn.dataset.amt;
+  $('fAmount').dataset.touched = '1';
+  
+});
+$('btnResetForm').addEventListener('click', () => resetInputForm(true));
+
+// Pressing Enter on date / amount / note submits immediately
+['fDate', 'fAmount', 'fNote'].forEach(id => {
+  $(id).addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      $('payForm').requestSubmit();
+    }
+  });
+});
+
+$('payForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const barcode = $('fBarcode').value.trim();
+  const date = $('fDate').value;
+  if (!barcode) { toast('Scan atau ketik kode barcode dulu.'); $('fBarcode').focus(); return; }
+  if (!date) { toast('Isi tanggal pembayaran.'); $('fDate').focus(); return; }
+
+  const known = findByBarcode(barcode);
+  const picked = findById($('fMember').value);
+  if (known && picked && mKey(known) !== mKey(picked)) {
+    toast(`Barcode ini sudah milik ${known.block} · ${known.name}.`);
+    return;
+  }
+  const member = known || picked;
+  if (!member) {
+    toast('Pilih nama warga dulu sebelum menyimpan.');
+    $('fMember').focus();
+    return;
+  }
+  if (!known && member.barcode && member.barcode.toLowerCase() !== barcode.toLowerCase()) {
+    if (!confirm(`Warga ${member.name} sudah punya barcode ${member.barcode}. Ganti dengan ${barcode}?`)) return;
+  }
+  member.barcode = barcode;
+
+  const amt = 25000;
+
+  payments.push({
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    memberId: mKey(member),
+    block: member.block || '',
+    name: member.name || '',
+    barcode,
+    date,
+    amount: amt,
+    note: $('fNote').value.trim(),
+    createdAt: Date.now()
+  });
+
+  saveData();
+  renderAll();
+  resetInputForm(true);
+  toast(`Tersimpan: ${member.block} · ${member.name}`);
+});
+
+/* ---------- EDIT / DELETE PAYMENT MODAL ---------- */
+function openEditPayment(id) {
+  const p = payments.find(x => x.id === id);
+  if (!p) return;
+  fillMemberSelect($('epMember'), p.memberId || (findByBarcode(p.barcode) ? mKey(findByBarcode(p.barcode)) : ''));
+  $('epId').value = p.id;
+  $('epBarcode').value = p.barcode || '';
+  $('epDate').value = p.date || todayISO();
+  $('epAmount').value = p.amount ?? 0;
+  $('epNote').value = p.note || '';
+  $('editPayModal').classList.remove('hidden');
+}
+
+$('editPayForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const id = $('epId').value;
+  const idx = payments.findIndex(x => x.id === id);
+  if (idx < 0) return;
+  const m = findById($('epMember').value);
+  payments[idx] = {
+    ...payments[idx],
+    memberId: m ? mKey(m) : payments[idx].memberId,
+    block: m ? m.block : payments[idx].block,
+    name: m ? m.name : payments[idx].name,
+    barcode: $('epBarcode').value.trim(),
+    date: $('epDate').value,
+    amount: 25000,
+    note: $('epNote').value.trim()
+  };
+  saveData();
+  $('editPayModal').classList.add('hidden');
+  renderAll();
+  toast('Perubahan pembayaran disimpan.');
+});
+
+$('btnDeletePayModal').addEventListener('click', () => {
+  const id = $('epId').value;
+  const p = payments.find(x => x.id === id);
+  if (!p) return;
+  if (!confirm(`Hapus pembayaran ${p.block} · ${p.name} tanggal ${fmtDate(p.date)}?`)) return;
+  payments = payments.filter(x => x.id !== id);
+  saveData();
+  $('editPayModal').classList.add('hidden');
+  renderAll();
+  toast('Pembayaran dihapus.');
+});
+
+document.addEventListener('click', e => {
+  const editPay = e.target.closest('[data-edit-pay]');
+  if (editPay) { openEditPayment(editPay.dataset.editPay); return; }
+
+  const delPay = e.target.closest('[data-del-pay]');
+  if (delPay) {
+    const p = payments.find(x => x.id === delPay.dataset.delPay);
+    if (p && confirm(`Hapus pembayaran ${p.block} · ${p.name} (${fmtDate(p.date)})?`)) {
+      payments = payments.filter(x => x.id !== p.id);
+      saveData();
+      renderAll();
+      toast('Pembayaran dihapus.');
+    }
+    return;
+  }
+
+  const payMem = e.target.closest('[data-pay-mem]');
+  if (payMem) {
+    const m = findById(payMem.dataset.payMem);
+    if (!m) return;
+    switchTab('input');
+    $('fMember').value = mKey(m);
+    $('fBarcode').value = m.barcode || '';
+    if (m.tariff) { $('fAmount').value = Number(m.tariff);  }
+    updateInputMatch();
+    (m.barcode ? $('fDate') : $('fBarcode')).focus();
+    return;
+  }
+
+  const editMem = e.target.closest('[data-edit-mem]');
+  if (editMem) { openEditMember(editMem.dataset.editMem); return; }
+
+  const closeBtn = e.target.closest('[data-close]');
+  if (closeBtn) { $(closeBtn.dataset.close).classList.add('hidden'); return; }
+});
+
+/* ---------- EDIT / ADD MEMBER MODAL ---------- */
+function openEditMember(id) {
+  const m = id ? findById(id) : null;
+  $('editMemTitle').textContent = m ? 'Edit Data Warga' : 'Tambah Warga Baru';
+  $('emId').value = m ? mKey(m) : '';
+  $('emBlock').value = m ? (m.block || '') : '';
+  $('emName').value = m ? (m.name || '') : '';
+  $('emBarcode').value = m ? (m.barcode || '') : '';
+  $('emTariff').value = m && m.tariff !== '' && m.tariff != null ? m.tariff : '';
+  $('btnDeleteMemModal').classList.toggle('hidden', !m);
+  $('editMemModal').classList.remove('hidden');
+}
+
+$('btnAddMember').addEventListener('click', () => openEditMember(null));
+
+$('editMemForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const id = $('emId').value;
+  const block = $('emBlock').value.trim();
+  const name = $('emName').value.trim();
+  const barcode = $('emBarcode').value.trim();
+  const tariff = $('emTariff').value === '' ? '' : Number($('emTariff').value);
+  if (!block || !name) { toast('Blok dan nama wajib diisi.'); return; }
+
+  if (barcode) {
+    const clash = findByBarcode(barcode);
+    if (clash && mKey(clash) !== id) {
+      toast(`Barcode ini sudah dipakai ${clash.block} · ${clash.name}.`);
+      return;
+    }
+  }
+
+  if (id) {
+    const idx = members.findIndex(m => mKey(m) === id);
+    if (idx >= 0) {
+      members[idx] = { ...members[idx], block, name, barcode, tariff };
+    }
+  } else {
+    members.push({ id: block + '-' + Date.now().toString(36), block, name, barcode, tariff });
+  }
+  saveData();
+  $('editMemModal').classList.add('hidden');
+  renderAll();
+  toast('Data warga disimpan.');
+});
+
+$('btnDeleteMemModal').addEventListener('click', () => {
+  const id = $('emId').value;
+  const m = findById(id);
+  if (!m) return;
+  if (!confirm(`Hapus warga ${m.block} · ${m.name} dari daftar?`)) return;
+  members = members.filter(x => mKey(x) !== id);
+  saveData();
+  $('editMemModal').classList.add('hidden');
+  renderAll();
+  toast('Warga dihapus dari daftar.');
+});
+
+/* ---------- FILTERS ---------- */
+$('histSearch').addEventListener('input', renderAll);
+$('histMonth').addEventListener('change', () => {
+  historyAllTime = false;
+  $('btnFilterMonth').classList.add('active');
+  $('btnFilterAll').classList.remove('active');
+  renderAll();
+});
+$('btnFilterMonth').addEventListener('click', () => {
+  historyAllTime = false;
+  $('btnFilterMonth').classList.add('active');
+  $('btnFilterAll').classList.remove('active');
+  renderAll();
+});
+$('btnFilterAll').addEventListener('click', () => {
+  historyAllTime = true;
+  $('btnFilterAll').classList.add('active');
+  $('btnFilterMonth').classList.remove('active');
+  renderAll();
+});
+$('memSearch').addEventListener('input', renderAll);
+$('memFilterRow').addEventListener('click', e => {
+  const btn = e.target.closest('[data-mfilter]');
+  if (!btn) return;
+  memberFilter = btn.dataset.mfilter;
+  $('memFilterRow').querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c === btn));
+  renderAll();
+});
+
+/* ---------- CAMERA & BARCODE SCANNING (PHOTO CAPTURE FOR FILE://) ---------- */
+function applyScannedCode(raw) {
+  const code = String(raw || '').trim();
+  if (!code) return;
+  $('fBarcode').value = code;
+  updateInputMatch();
+  $('fDate').focus();
+  toast(`QR/barcode terbaca: ${code} — cek warga dan tanggal, lalu tekan Enter.`);
+}
+function setScanNotice(message, error=false) {
+  $('scanLiveNotice').textContent = message;
+  $('scanLiveNotice').style.color = error ? '#ffe1dc' : '#e3f2e9';
+}
+
+async function scanFromFile(file) {
+  setScanNotice('Membaca foto…');
+  try {
+    const bmp = await createImageBitmap(file);
+    if ('BarcodeDetector' in window) {
+      const wanted = ['qr_code','code_128','code_39','ean_13','ean_8','upc_a','upc_e','itf','codabar','data_matrix','pdf417','aztec'];
+      let formats = wanted;
+      try { const supported = await BarcodeDetector.getSupportedFormats(); const matched = wanted.filter(x => supported.includes(x)); if (matched.length) formats = matched; } catch(_) {}
+      const detector = new BarcodeDetector({formats});
+      const codes = await detector.detect(bmp);
+      if (codes && codes.length) {
+        applyScannedCode(codes[0].rawValue);
+        setScanNotice('Scan berhasil dari foto.');
+        return;
+      }
+    }
+    // Fallback: draw to canvas and try ZXing if available
+    const canvas = document.createElement('canvas');
+    canvas.width = bmp.width;
+    canvas.height = bmp.height;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(bmp, 0, 0);
+    if (window.ZXing) {
+      const codeReader = new window.ZXing.BrowserMultiFormatReader();
+      const dataUrl = canvas.toDataURL('image/png');
+      const result = await codeReader.decodeFromImageUrl(dataUrl);
+      if (result) {
+        applyScannedCode(result.getText());
+        setScanNotice('Scan berhasil dari foto.');
+        return;
+      }
+    }
+    setScanNotice('Tidak ada QR/barcode yang terbaca dari foto. Coba ambil foto lagi dengan pencahayaan lebih terang.', true);
+    toast('Tidak ada kode yang terbaca. Coba foto lagi.');
+  } catch(err) {
+    setScanNotice('Gagal membaca foto: ' + (err && err.message ? err.message : 'unknown error'), true);
+    toast('Gagal membaca foto.');
+  }
+}
+
+$('btnScanMain').addEventListener('change', e => {
+  const file = e.target.files && e.target.files[0];
+  if (file) scanFromFile(file);
+  e.target.value = '';
+});
+
+/* ---------- EXCEL (.xlsx) & CSV IMPORT / EXPORT ---------- */
+function parseCSV(text) {
+  text = text.replace(/^\ufeff/, '');
+  const first = (text.split(/\r?\n/)[0] || '');
+  const candidates = [',', ';', '\t'];
+  const sep = candidates.sort((a, b) => first.split(b).length - first.split(a).length)[0];
+  const rows = [];
+  let row = [], cell = '', quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+      else if (ch === '"') quoted = false;
+      else cell += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === sep) { row.push(cell.trim()); cell = ''; }
+    else if (ch === '\n') { row.push(cell.trim()); if (row.some(x => x !== '')) rows.push(row); row = []; cell = ''; }
+    else if (ch !== '\r') cell += ch;
+  }
+  row.push(cell.trim());
+  if (row.some(x => x !== '')) rows.push(row);
+  return rows;
+}
+
+function colIndex(ref) {
+  const letters = (ref.match(/[A-Z]+/i) || ['A'])[0].toUpperCase();
+  let n = 0;
+  for (const c of letters) n = n * 26 + c.charCodeAt(0) - 64;
+  return n - 1;
+}
+
+async function unzipEntry(view, bytes, entry) {
+  const off = entry.offset;
+  if (view.getUint32(off, true) !== 0x04034b50) throw Error('Format Excel tidak valid.');
+  const nl = view.getUint16(off + 26, true), el = view.getUint16(off + 28, true);
+  const packed = bytes.slice(off + 30 + nl + el, off + 30 + nl + el + entry.size);
+  if (entry.method === 0) return packed;
+  if (entry.method === 8) {
+    if (!('DecompressionStream' in window)) throw Error('Browser ini belum mendukung .xlsx langsung. Simpan sebagai CSV di Excel.');
+    const ds = new DecompressionStream('deflate-raw');
+    return new Uint8Array(await new Response(new Blob([packed]).stream().pipeThrough(ds)).arrayBuffer());
+  }
+  throw Error('Kompresi Excel belum didukung.');
+}
+
+async function readXlsx(file) {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const view = new DataView(bytes.buffer);
+  let eocd = -1;
+  for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+    if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw Error('File .xlsx tidak valid.');
+  const count = view.getUint16(eocd + 10, true), cd = view.getUint32(eocd + 16, true), entries = {};
+  let pos = cd;
+  for (let i = 0; i < count; i++) {
+    if (view.getUint32(pos, true) !== 0x02014b50) break;
+    const method = view.getUint16(pos + 10, true), size = view.getUint32(pos + 20, true);
+    const nl = view.getUint16(pos + 28, true), el = view.getUint16(pos + 30, true), cl = view.getUint16(pos + 32, true);
+    const offset = view.getUint32(pos + 42, true);
+    const name = new TextDecoder().decode(bytes.slice(pos + 46, pos + 46 + nl));
+    entries[name] = { method, size, offset };
+    pos += 46 + nl + el + cl;
+  }
+  const dec = new TextDecoder();
+  const get = async n => entries[n] ? dec.decode(await unzipEntry(view, bytes, entries[n])) : null;
+  let sheetPath = 'xl/worksheets/sheet1.xml';
+  const wb = await get('xl/workbook.xml'), rels = await get('xl/_rels/workbook.xml.rels');
+  if (wb && rels) {
+    const wx = new DOMParser().parseFromString(wb, 'application/xml');
+    const rx = new DOMParser().parseFromString(rels, 'application/xml');
+    const sheets = [...wx.getElementsByTagName('sheet')];
+    const targetSheet = sheets.find(s => /basic|warga|master/i.test(s.getAttribute('name') || '')) || sheets[0];
+    const rid = targetSheet && targetSheet.getAttribute('r:id');
+    if (rid) {
+      const rel = [...rx.getElementsByTagName('Relationship')].find(x => x.getAttribute('Id') === rid);
+      if (rel) {
+        const t = rel.getAttribute('Target').replace(/^\//, '');
+        sheetPath = t.startsWith('xl/') ? t : 'xl/' + t;
+      }
+    }
+  }
+  const sheetXml = await get(sheetPath);
+  if (!sheetXml) throw Error('Lembar kerja Excel tidak ditemukan.');
+  let shared = [];
+  const ss = await get('xl/sharedStrings.xml');
+  if (ss) {
+    const sx = new DOMParser().parseFromString(ss, 'application/xml');
+    shared = [...sx.getElementsByTagName('si')].map(si => [...si.getElementsByTagName('t')].map(t => t.textContent).join(''));
+  }
+  const xml = new DOMParser().parseFromString(sheetXml, 'application/xml');
+  return [...xml.getElementsByTagName('row')].map(r => {
+    const cells = [];
+    for (const c of [...r.children]) {
+      if (c.localName !== 'c') continue;
+      const idx = colIndex(c.getAttribute('r') || 'A1');
+      const v = c.getElementsByTagName('v')[0]?.textContent || '';
+      const t = c.getAttribute('t');
+      let val = v;
+      if (t === 's') val = shared[Number(v)] || '';
+      else if (t === 'inlineStr') val = [...c.getElementsByTagName('t')].map(x => x.textContent).join('');
+      cells[idx] = val;
+    }
+    return cells;
+  });
+}
+
+function importMemberRows(rows) {
+  if (!rows || !rows.length) throw Error('File kosong.');
+  let headerAt = -1, ix = {};
+  for (let r = 0; r < Math.min(rows.length, 15); r++) {
+    const cols = (rows[r] || []).map(norm);
+    const find = list => cols.findIndex(h => list.includes(h));
+    const test = {
+      block: find(['blok', 'block', 'blokrumah']),
+      name: find(['nama', 'namawarga', 'namapelanggan', 'name']),
+      barcode: find(['barcode', 'kodebarcode', 'kode', 'id', 'idwarga']),
+      tariff: find(['tarif', 'iuran', 'nominal', 'biaya', 'jumlah'])
+    };
+    if (test.name >= 0 && (test.block >= 0 || test.barcode >= 0)) {
+      headerAt = r;
+      ix = test;
+      break;
+    }
+  }
+  if (headerAt < 0) throw Error('Kolom BLOK & NAMA tidak ditemukan di file.');
+  let added = 0, updated = 0;
+  for (const row of rows.slice(headerAt + 1)) {
+    const block = ix.block >= 0 ? String(row[ix.block] ?? '').trim() : '';
+    const name = ix.name >= 0 ? String(row[ix.name] ?? '').trim() : '';
+    const barcode = ix.barcode >= 0 ? String(row[ix.barcode] ?? '').trim() : '';
+    if (!block && !name && !barcode) continue;
+    const rawT = ix.tariff >= 0 ? String(row[ix.tariff] ?? '').replace(/[^0-9.,]/g, '').replace(',', '.') : '';
+    const tariff = rawT === '' ? '' : (Number(rawT) || '');
+
+    let idx = barcode ? members.findIndex(m => String(m.barcode || '').toLowerCase() === barcode.toLowerCase()) : -1;
+    if (idx < 0 && block) idx = members.findIndex(m => norm(m.block) === norm(block));
+    if (idx < 0 && !block && name) idx = members.findIndex(m => norm(m.name) === norm(name));
+
+    if (idx >= 0) {
+      members[idx] = {
+        ...members[idx],
+        block: block || members[idx].block,
+        name: name || members[idx].name,
+        barcode: barcode || members[idx].barcode || '',
+        tariff: tariff !== '' ? tariff : members[idx].tariff
+      };
+      updated++;
+    } else {
+      members.push({ id: block || barcode || `w-${Date.now()}-${added}`, block, name, barcode, tariff });
+      added++;
+    }
+  }
+  if (!added && !updated) throw Error('Tidak ada baris warga yang terbaca.');
+  saveData();
+  renderAll();
+  return { added, updated };
+}
+
+$('excelUpload').addEventListener('change', async e => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  try {
+    const rows = file.name.toLowerCase().endsWith('.xlsx') ? await readXlsx(file) : parseCSV(await file.text());
+    const res = importMemberRows(rows);
+    toast(`Impor berhasil: ${res.added} warga baru, ${res.updated} diperbarui.`);
+  } catch (err) {
+    toast(err.message || 'Gagal membaca file Excel.');
+  } finally {
+    e.target.value = '';
+  }
+});
+
+function csvCell(v) {
+  const value = String(v ?? '');
+  return /[",\r\n;]/.test(value) ? '"' + value.replace(/"/g, '""') + '"' : value;
+}
+function dlBlob(blob, filename) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+
+function exportPaymentsCSV() {
+  if (!payments.length) { toast('Belum ada data pembayaran.'); return; }
+  const rows = [
+    ['BLOK', 'NAMA', 'TANGGAL BAYAR', 'JUMLAH', 'BARCODE', 'CATATAN'],
+    ...payments.map(p => [p.block, p.name, p.date, p.amount, p.barcode, p.note])
+  ];
+  const csv = '﻿' + rows.map(r => r.map(csvCell).join(';')).join(String.fromCharCode(10));
+  dlBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `iuran-sampah-jati-indah-${todayISO()}.csv`);
+  toast('Rekap iuran berhasil diunduh.');
+}
+
+$('btnDlPayments').addEventListener('click', exportPaymentsCSV);
+$('btnExportPayQuick').addEventListener('click', exportPaymentsCSV);
+
+$('btnDlMembers').addEventListener('click', () => {
+  const rows = [
+    ['BLOK', 'NAMA', 'BARCODE', 'TARIF'],
+    ...sortedMembers().map(m => [m.block, m.name, m.barcode, m.tariff])
+  ];
+  const csv = '﻿' + rows.map(r => r.map(csvCell).join(';')).join(String.fromCharCode(10));
+  dlBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `daftar-warga-jati-indah-${todayISO()}.csv`);
+  toast('Daftar warga & barcode berhasil diunduh.');
+});
+
+$('btnBackupJson').addEventListener('click', () => {
+  const data = JSON.stringify({ exportedAt: new Date().toISOString(), members, payments, lastAmount }, null, 2);
+  dlBlob(new Blob([data], { type: 'application/json' }), `backup-sampah-${todayISO()}.json`);
+  toast('Backup JSON tersimpan.');
+});
+
+$('restoreJson').addEventListener('change', async e => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  try {
+    const d = JSON.parse(await file.text());
+    if (!Array.isArray(d.members) || !Array.isArray(d.payments)) throw Error('Format backup tidak sesuai.');
+    members = d.members;
+    payments = d.payments;
+    if (d.lastAmount) lastAmount = Number(d.lastAmount) || 20000;
+    saveData();
+    renderAll();
+    toast(`Backup dipulihkan: ${members.length} warga, ${payments.length} pembayaran.`);
+  } catch (err) {
+    toast(err.message || 'Gagal membaca file backup.');
+  } finally {
+    e.target.value = '';
+  }
+});
+
+/* ---------- INIT ---------- */
+function initCameraBadge() {
+  $('camModePill').textContent = 'SIAP SCAN';
+  $('scanSub').textContent = 'QR / barcode dari foto kamera HP';
+  setScanNotice('Tekan tombol di atas untuk membuka kamera, arahkan ke QR/barcode, lalu ambil foto. Hasil otomatis terbaca.');
+}
+
+loadData();
+initCameraBadge();
+$('fDate').value = todayISO();
+$('histMonth').value = monthISO();
+$('fAmount').value = lastAmount;
+
+renderAll();
+})();
+</script>
+</body>
+</html>
